@@ -189,6 +189,7 @@ export default function AnalyticsPage() {
                 rawValue={summary.costPerLead}
                 format={(n) => formatCurrency(Math.round(n))}
                 delta={-8.4}
+                lowerIsBetter
                 icon={Coins}
                 hint="Dépense publicitaire totale divisée par le nombre de leads reçus sur la période."
               />
@@ -197,6 +198,7 @@ export default function AnalyticsPage() {
                 rawValue={summary.costPerMandate}
                 format={(n) => formatCurrency(Math.round(n))}
                 delta={-14.2}
+                lowerIsBetter
                 icon={BadgeCheck}
                 hint="Dépense publicitaire totale divisée par le nombre de mandats signés. L'indicateur qui compte réellement."
               />

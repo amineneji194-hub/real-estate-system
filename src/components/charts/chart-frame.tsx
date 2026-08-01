@@ -123,22 +123,38 @@ export function ChartTooltip({
 /*  Frame                                                              */
 /* ------------------------------------------------------------------ */
 
-export function DeltaBadge({ value, className }: { value: number; className?: string }) {
-  const positive = value >= 0;
-  const Icon = positive ? TrendingUp : TrendingDown;
+export function DeltaBadge({
+  value,
+  lowerIsBetter = false,
+  className,
+}: {
+  value: number;
+  /**
+   * For cost metrics — cost per lead, cost per mandate — a fall is a win.
+   * The arrow still follows the number; only the colour follows the meaning.
+   */
+  lowerIsBetter?: boolean;
+  className?: string;
+}) {
+  const rising = value >= 0;
+  const good = lowerIsBetter ? !rising : rising;
+  const Icon = rising ? TrendingUp : TrendingDown;
 
   return (
     <span
       className={cn(
         "tnum inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium",
-        positive ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive",
+        good ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive",
         className,
       )}
     >
       <Icon className="size-3" aria-hidden />
-      {positive ? "+" : "−"}
+      {rising ? "+" : "−"}
       {Math.abs(value).toFixed(1).replace(".", ",")} %
-      <span className="sr-only">{positive ? "en hausse" : "en baisse"} par rapport à la période précédente</span>
+      <span className="sr-only">
+        {rising ? "en hausse" : "en baisse"} par rapport à la période précédente,{" "}
+        {good ? "évolution favorable" : "évolution défavorable"}
+      </span>
     </span>
   );
 }

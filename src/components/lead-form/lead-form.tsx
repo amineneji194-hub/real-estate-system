@@ -290,7 +290,9 @@ export function LeadForm() {
     router.push("/merci");
   }
 
-  const progress = ((step + (submitting ? 1 : 0)) / STEPS.length) * 100;
+  // Matches the bar exactly, and starts at 25 % rather than 0 % — an
+  // already-begun task is measurably more likely to be finished.
+  const progress = ((step + 1) / STEPS.length) * 100;
 
   const slide = {
     enter: (dir: number) => ({ opacity: 0, x: reduced ? 0 : dir * 28 }),

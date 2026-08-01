@@ -20,6 +20,7 @@ export function KpiCard({
   rawValue,
   format,
   delta,
+  lowerIsBetter,
   hint,
   spark,
   icon: Icon,
@@ -31,6 +32,8 @@ export function KpiCard({
   rawValue?: number;
   format?: (n: number) => string;
   delta?: number;
+  /** Set for cost metrics so a downward trend reads as a win, not a loss. */
+  lowerIsBetter?: boolean;
   hint?: string;
   spark?: number[];
   icon?: React.ElementType;
@@ -69,7 +72,9 @@ export function KpiCard({
             value
           )}
         </span>
-        {delta !== undefined ? <DeltaBadge value={delta} /> : null}
+        {delta !== undefined ? (
+          <DeltaBadge value={delta} lowerIsBetter={lowerIsBetter} />
+        ) : null}
       </div>
 
       {spark?.length ? <Sparkline points={spark} className="mt-4" /> : null}

@@ -235,7 +235,9 @@ export function FunnelChart({
   return (
     <ol className="space-y-2.5">
       {stages.map((stage, i) => {
-        const width = (stage.value / max) * 100;
+        // Proportional, but floored so the deepest stages still read as bars
+        // rather than as slivers — a 1.7 % stage is the one you most need to see.
+        const width = Math.max(6, (stage.value / max) * 100);
         const previous = i > 0 ? stages[i - 1].value : null;
         const dropRate = previous ? ((previous - stage.value) / previous) * 100 : null;
 

@@ -305,17 +305,19 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+          {/* A <div>, not a <p>: the skeleton below is a block element and the
+              parser would otherwise auto-close a paragraph around it. */}
+          <div className="mt-3 text-xs text-muted-foreground" aria-live="polite">
             {loading ? (
-              <Skeleton className="inline-block h-3.5 w-40 align-middle" />
+              <Skeleton className="h-3.5 w-40" />
             ) : (
-              <>
+              <p>
                 <span className="tnum font-medium text-foreground">{filtered.length}</span> lead
                 {filtered.length > 1 ? "s" : ""} affiché{filtered.length > 1 ? "s" : ""} sur{" "}
                 <span className="tnum">{leads.length}</span>
-              </>
+              </p>
             )}
-          </p>
+          </div>
         </Card>
 
         {/* ----------------------------- Data ---------------------------- */}

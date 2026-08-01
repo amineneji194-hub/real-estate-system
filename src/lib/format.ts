@@ -23,16 +23,20 @@ const dateFmt = new Intl.DateTimeFormat("fr-TN", {
   year: "numeric",
 });
 
+// fr-TN resolves to a 12-hour clock in most runtimes; Tunisian business
+// software is universally 24-hour, so the cycle is pinned explicitly.
 const dateTimeFmt = new Intl.DateTimeFormat("fr-TN", {
   day: "2-digit",
   month: "short",
   hour: "2-digit",
   minute: "2-digit",
+  hourCycle: "h23",
 });
 
 const timeFmt = new Intl.DateTimeFormat("fr-TN", {
   hour: "2-digit",
   minute: "2-digit",
+  hourCycle: "h23",
 });
 
 export const formatCurrency = (value: number) => currencyFmt.format(value);

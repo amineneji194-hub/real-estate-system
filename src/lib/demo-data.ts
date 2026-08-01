@@ -405,30 +405,54 @@ export const LEADS: Lead[] = buildLeads(64);
 /* ---------------------------------------------------------------- */
 
 function buildAppointments(): Appointment[] {
-  const candidates = LEADS.filter((l) => l.status === "rdv" || l.status === "mandat" || l.status === "qualifie");
+  const candidates = LEADS.filter(
+    (l) => l.status === "rdv" || l.status === "mandat" || l.status === "qualifie",
+  );
   const types: AppointmentType[] = ["estimation", "visite", "signature", "appel"];
+  const hours = [9, 10, 11, 14, 15, 16, 17, 18];
 
-  return candidates.slice(0, 22).map((lead, i) => {
-    const offset = i - 5; // a handful in the past, the rest upcoming
-    const hour = [9, 10, 11, 14, 15, 16, 17][i % 7];
-    return {
-      id: `apt_${String(i + 1).padStart(3, "0")}`,
-      leadId: lead.id,
-      leadName: lead.fullName,
-      phone: lead.phone,
-      type: types[i % 4],
-      status:
-        offset < 0 ? "termine"
-        : i % 7 === 3 ? "en_attente"
-        : i % 11 === 5 ? "annule"
-        : "confirme",
-      start: daysAhead(offset, hour, i % 2 ? 30 : 0),
-      durationMinutes: [30, 45, 60, 90][i % 4],
-      address: `${lead.district}, ${lead.city}`,
-      agent: lead.assignedTo,
-      estimatedValue: lead.estimatedValue,
-    };
-  });
+  const appointments: Appointment[] = [];
+  let i = 0;
+
+  // Spread across three weeks — a week either side of today plus the current
+  // one — with 2–4 slots a day, which is what a working agency agenda
+  // actually looks like. Sundays stay closed.
+  for (let offset = -7; offset <= 13 && i < candidates.length; offset += 1) {
+    const date = new Date(now() + offset * DAY);
+    if (date.getDay() === 0) continue;
+
+    const perDay = 2 + ((offset + 7) % 3);
+
+    for (let slot = 0; slot < perDay && i < candidates.length; slot += 1) {
+      const lead = candidates[i];
+      const hour = hours[(i * 3 + slot) % hours.length];
+
+      appointments.push({
+        id: `apt_${String(i + 1).padStart(3, "0")}`,
+        leadId: lead.id,
+        leadName: lead.fullName,
+        phone: lead.phone,
+        type: types[i % 4],
+        status:
+          offset < 0
+            ? "termine"
+            : i % 7 === 3
+              ? "en_attente"
+              : i % 11 === 5
+                ? "annule"
+                : "confirme",
+        start: daysAhead(offset, hour, i % 2 ? 30 : 0),
+        durationMinutes: [30, 45, 60, 90][i % 4],
+        address: `${lead.district}, ${lead.city}`,
+        agent: lead.assignedTo,
+        estimatedValue: lead.estimatedValue,
+      });
+
+      i += 1;
+    }
+  }
+
+  return appointments;
 }
 
 export const APPOINTMENTS: Appointment[] = buildAppointments();

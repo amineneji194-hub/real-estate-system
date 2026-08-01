@@ -194,16 +194,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-dvh bg-background">
-      {/* ------------------------ Desktop sidebar ------------------------ */}
-      <aside
-        className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card/40 transition-[width] duration-300 lg:flex",
-          collapsed ? "w-[68px]" : "w-64",
-        )}
-      >
-        <SidebarContent collapsed={collapsed} pathname={pathname} />
-      </aside>
+    /* The shell owns the viewport: the banner spans full width so the sidebar
+       header and the topbar stay on the same baseline, and scrolling happens
+       inside <main> rather than on <body>. That lets a page opt into a
+       fixed-height layout (the WhatsApp inbox) without fighting the shell. */
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+      <DemoBanner className="shrink-0" />
+
+      <div className="flex min-h-0 flex-1">
+        {/* ------------------------ Desktop sidebar ------------------------ */}
+        <aside
+          className={cn(
+            "hidden h-full shrink-0 flex-col overflow-y-auto border-r border-border bg-card/40 transition-[width] duration-300 lg:flex",
+            collapsed ? "w-[68px]" : "w-64",
+          )}
+        >
+          <SidebarContent collapsed={collapsed} pathname={pathname} />
+        </aside>
 
       {/* ------------------------- Mobile drawer ------------------------- */}
       <AnimatePresence>
@@ -247,10 +254,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* ---------------------------- Main ---------------------------- */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <DemoBanner />
-
-        <header className="sticky top-0 z-30 border-b border-border glass">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="z-30 shrink-0 border-b border-border glass">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <Button
               variant="ghost"
@@ -348,9 +353,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main id="contenu" className="min-w-0 flex-1">
+        <main id="contenu" className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {children}
         </main>
+        </div>
       </div>
     </div>
   );
