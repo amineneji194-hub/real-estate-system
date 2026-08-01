@@ -1,0 +1,319 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/*  Estate Growth System — design tokens                               */
+/*  Palette is authored in OKLCH for perceptually even ramps.          */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.994 0 0);
+  --foreground: oklch(0.19 0.012 264);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.19 0.012 264);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.19 0.012 264);
+
+  --primary: oklch(0.52 0.212 269);
+  --primary-foreground: oklch(0.99 0 0);
+
+  --secondary: oklch(0.968 0.004 264);
+  --secondary-foreground: oklch(0.28 0.014 264);
+
+  --muted: oklch(0.972 0.003 264);
+  --muted-foreground: oklch(0.53 0.017 264);
+
+  --accent: oklch(0.962 0.008 269);
+  --accent-foreground: oklch(0.32 0.05 269);
+
+  --destructive: oklch(0.58 0.216 27);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.63 0.15 156);
+  --success-foreground: oklch(0.99 0 0);
+
+  --warning: oklch(0.72 0.16 68);
+  --warning-foreground: oklch(0.21 0.03 68);
+
+  --border: oklch(0.918 0.005 264);
+  --input: oklch(0.918 0.005 264);
+  --ring: oklch(0.52 0.212 269);
+
+  /* Data-viz ramp — hue-separated, ≥3:1 against both surfaces */
+  --chart-1: oklch(0.55 0.205 269);
+  --chart-2: oklch(0.64 0.145 195);
+  --chart-3: oklch(0.66 0.152 156);
+  --chart-4: oklch(0.72 0.158 68);
+  --chart-5: oklch(0.62 0.196 344);
+  --chart-6: oklch(0.58 0.128 300);
+
+  --surface-glow: oklch(0.52 0.212 269 / 0.08);
+}
+
+.dark {
+  --background: oklch(0.155 0.011 266);
+  --foreground: oklch(0.96 0.003 264);
+
+  --card: oklch(0.187 0.013 266);
+  --card-foreground: oklch(0.96 0.003 264);
+
+  --popover: oklch(0.196 0.014 266);
+  --popover-foreground: oklch(0.96 0.003 264);
+
+  --primary: oklch(0.68 0.176 271);
+  --primary-foreground: oklch(0.16 0.02 271);
+
+  --secondary: oklch(0.245 0.015 266);
+  --secondary-foreground: oklch(0.94 0.004 264);
+
+  --muted: oklch(0.238 0.014 266);
+  --muted-foreground: oklch(0.70 0.018 264);
+
+  --accent: oklch(0.268 0.032 269);
+  --accent-foreground: oklch(0.92 0.02 269);
+
+  --destructive: oklch(0.66 0.196 25);
+  --destructive-foreground: oklch(0.16 0.02 25);
+
+  --success: oklch(0.72 0.152 158);
+  --success-foreground: oklch(0.16 0.02 158);
+
+  --warning: oklch(0.79 0.152 70);
+  --warning-foreground: oklch(0.18 0.03 70);
+
+  --border: oklch(0.99 0 0 / 0.10);
+  --input: oklch(0.99 0 0 / 0.13);
+  --ring: oklch(0.68 0.176 271);
+
+  --chart-1: oklch(0.70 0.168 271);
+  --chart-2: oklch(0.75 0.128 196);
+  --chart-3: oklch(0.76 0.138 158);
+  --chart-4: oklch(0.80 0.142 70);
+  --chart-5: oklch(0.72 0.168 344);
+  --chart-6: oklch(0.70 0.118 302);
+
+  --surface-glow: oklch(0.68 0.176 271 / 0.14);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-stack), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Optical tightening — Apple/Linear-style display type */
+  h1, h2, h3, h4 {
+    @apply font-semibold tracking-[-0.022em];
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Numbers must never jitter in tables, KPIs or charts */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+
+  ::selection {
+    background: var(--surface-glow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Fine hairline grid used behind hero + section breaks */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+  }
+
+  .mask-fade-edges {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+
+  /* Gradient text used sparingly, once per page at most */
+  .text-gradient {
+    background: linear-gradient(
+      135deg,
+      var(--foreground) 20%,
+      color-mix(in oklch, var(--primary) 70%, var(--foreground)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass {
+    background: color-mix(in oklch, var(--background) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+  }
+
+  .shadow-elevated {
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.04),
+      0 4px 12px oklch(0 0 0 / 0.05),
+      0 16px 40px -12px oklch(0 0 0 / 0.10);
+  }
+
+  .dark .shadow-elevated {
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.30),
+      0 8px 24px oklch(0 0 0 / 0.32),
+      0 24px 56px -16px oklch(0 0 0 / 0.45);
+  }
+
+  .ring-hairline {
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  /* Skeleton shimmer */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklch, var(--foreground) 6%, transparent),
+      transparent
+    );
+    animation: shimmer 1.6s infinite;
+  }
+
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee 42s linear infinite;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/* Scrollbars — thin and unobtrusive, matching theme */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+    background-clip: content-box;
+  }
+}
