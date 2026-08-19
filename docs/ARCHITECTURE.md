@@ -1,94 +1,80 @@
-# Estate Growth System — architecture de référence
+# Architecture — Glow & Co
 
-> Ce document est la source de vérité sur **qui** utilise **quoi**.
-> À lire avant toute modification de navigation, de CTA ou de tunnel.
+## Deux publics, deux surfaces
 
-## Le brief d'origine
+| Surface | Pour qui | Routes |
+| --- | --- | --- |
+| Site public | La cliente qui veut un rendez-vous | `/`, `/reservation` |
+| Espace salon | Safa, Rim et Nour | `/admin` |
 
-Produit premium de génération de leads pour les **agences immobilières
-tunisiennes**. Objectif : qu'un dirigeant d'agence qui ouvre le site croie
-immédiatement à une solution d'entreprise valant plusieurs milliers de dinars.
-Style Stripe / Linear / Vercel / Apple. Next.js, TypeScript, Tailwind,
-shadcn/ui, Framer Motion, Lucide. Neuf pages. Responsive, animations de
-chargement, skeletons, thème clair/sombre, composants réutilisables, données
-de démonstration clairement marquées, graphiques soignés, typographie premium,
-espacement, accessibilité, SEO, copy de conversion.
+Le site public ne parle jamais de gestion, et l'espace salon n'est jamais
+promu ailleurs que dans le pied de page (lien « Espace salon »). `/admin` est
+`noindex` et exclu du `robots.txt` : il affiche les coordonnées des clientes.
 
-## L'erreur d'architecture à ne jamais reproduire
+## Le moteur de créneaux
 
-**Il y a deux audiences distinctes, et elles ne doivent jamais partager un
-tunnel.**
+Toute la logique horaire vit dans `src/lib/slots.ts`, en fonctions pures, sans
+base de données. `src/lib/agenda.ts` lui fournit les occupations lues en base
+et applique le résultat. Cette séparation permet au semeur
+(`src/lib/seed.ts`) de réutiliser exactement la même règle de collision que la
+réservation en ligne.
 
-| | Audience A | Audience B |
-|---|---|---|
-| Qui | Dirigeant d'agence immobilière | Propriétaire vendeur |
-| Rôle | **Client** — il paie l'abonnement | **Lead** — il est le produit livré au client |
-| Entre par | `/` (landing marketing) | Le tunnel déployé de l'agence |
-| Veut | Des mandats, des preuves, un tarif | Connaître la valeur de son bien |
-| Convertit vers | **Souscription / démo commerciale** | Estimation puis rendez-vous |
-| Paie | 590 – 1 200 DT / mois | Rien |
+Les règles, dans l'ordre où elles s'appliquent :
 
-Le défaut initial : **tous** les CTA de la landing (héro, les trois boutons de
-tarif, « Parler à un expert », CTA final) pointaient vers `/estimation`.
-Un dirigeant d'agence cliquant « Choisir Growth » atterrissait sur un
-formulaire lui demandant « Quel bien souhaitez-vous estimer ? ».
+1. **Grille** — un créneau commence à une demi-heure pleine, entre 10 h 00 et
+   19 h 00, 7 jours sur 7.
+2. **La prestation doit tenir** — `début + durée ≤ 19 h 00`. Un lissage
+   protéine (3 h) ne peut donc pas commencer après 16 h 00.
+3. **Délai minimum** — aujourd'hui, un créneau n'apparaît que s'il commence au
+   moins 60 minutes après l'heure courante (`DELAI_MINIMUM_MIN`).
+4. **Compétence** — seules les praticiennes déclarées sur la prestation dans
+   `src/lib/catalogue.ts` sont candidates.
+5. **Disponibilité** — un créneau ne s'affiche que si au moins une candidate
+   est libre sur toute la durée. Les créneaux pris ne sont pas grisés : ils
+   n'existent pas.
 
-Autrement dit : **la page qui vend le produit n'avait aucune destination
-d'achat.** Les neuf pages du brief décrivent le produit livré à l'agence ;
-aucune ne convertit l'agence elle-même.
+« Peu importe » n'est pas un cas particulier : c'est l'ensemble complet des
+candidates. À l'enregistrement, `praticienneLaMoinsChargee` attribue celle qui
+a le moins de minutes réservées ce jour-là.
 
-## Règle de routage
+## Anti-double-réservation
 
-```
-AUDIENCE A — dirigeant d'agence (notre client)
-  /                    landing
-  /demarrer            souscription / demande de démo   ← destination de TOUS
-                       ?plan=starter|growth|enterprise     les CTA commerciaux
-  /demarrer/merci      confirmation commerciale
+`reserver()` (`src/lib/agenda.ts`) refait le calcul de disponibilité **à
+l'intérieur** de la transaction SQLite, juste avant l'`INSERT`. Deux clientes
+qui valident le même créneau à la même seconde ne peuvent pas le prendre
+toutes les deux : la seconde reçoit « Ce créneau vient d'être pris » et
+revient à l'étape 3.
 
-AUDIENCE B — propriétaire vendeur (le lead de notre client)
-  /estimation          formulaire vendeur
-  /merci               confirmation vendeur
-  /rendez-vous         réservation du créneau
+## Le fuseau
 
-PRODUIT — ce que l'agence utilise une fois cliente (accès démo)
-  /dashboard  /analytics  /rendez-vous  /whatsapp  /parametres  /admin
-```
+Le serveur tourne en UTC, le salon vit en Africa/Tunis. `src/lib/time.ts` est
+le seul endroit qui connaît cette différence. En base, `date_heure` est une
+**heure locale naïve** au format `AAAA-MM-JJ HH:MM` : ce qui est écrit est ce
+qui est lu, sans conversion possible. Les comparaisons de plages se font donc
+sur des chaînes, ce qui reste correct grâce au format trié
+lexicographiquement.
 
-### Conséquences concrètes
+Ne jamais stocker un `Date` ni un timestamp UTC dans `rendez_vous`.
 
-1. Tout CTA commercial de la landing va vers `/demarrer`, jamais vers
-   `/estimation`.
-2. Le bouton d'un plan transmet le plan choisi : `/demarrer?plan=growth`, et
-   la page de souscription le pré-sélectionne.
-3. `/estimation` reste accessible depuis la landing **uniquement** comme
-   aperçu, via un libellé explicite du type « Voir le formulaire que
-   rempliront vos vendeurs ». Dans ce cas la page affiche un bandeau
-   « Aperçu — voici ce que verront vos futurs vendeurs » avec un retour vers
-   `/demarrer`.
-4. `/demarrer` est un formulaire **B2B**, pas une copie du formulaire vendeur.
-   Champs attendus : nom de l'agence, interlocuteur, fonction, téléphone,
-   e-mail professionnel, ville / gouvernorat, nombre de négociateurs, volume
-   de leads actuel, outil utilisé aujourd'hui.
+## Le catalogue est en TypeScript, pas en base
 
-## Invariants produit
+`src/lib/catalogue.ts` est la source de vérité des prestations et des
+praticiennes. La base en reçoit une copie (`services`, `praticiennes`) pour
+que `rendez_vous` puisse s'y référer par clé étrangère, mais l'affichage lit
+toujours le module. Conséquence utile : l'accueil et l'étape 1 de la
+réservation sont rendus statiquement, sans toucher la base.
 
-- Interface en français (fr-TN), dinars tunisiens, horaires 24 h.
-- Toute donnée fictive est visiblement marquée « démo ». Aucun chiffre inventé
-  n'est présenté comme un résultat réel — ni statistique de performance, ni
-  témoignage, ni référence de dossier.
-- La palette des graphiques est validée pour le daltonisme et le contraste.
-  Ne pas modifier les tokens `--chart-*` sans revalider.
-- Chaque graphique conserve sa légende et sa vue tableau.
-- Clair et sombre, desktop et mobile, à chaque changement.
+Changer un prix ou une durée se fait dans ce fichier ; la copie en base est
+resynchronisée à chaque démarrage.
 
-## Deux bases de code existent
+## Règles visuelles
 
-| | Next.js (ce dépôt) | Lovable |
-|---|---|---|
-| Stack | Next.js 16 | TanStack Start |
-| Direction artistique | indigo, sobre | ambre / serif italique |
-| Estimation instantanée | oui | non |
-| Marquage démo | toutes les pages | corrigé le 02/08/2026 |
+Le style est celui d'un magazine, pas d'une interface d'administration. Sont
+proscrits, y compris dans l'espace salon : les cartes, les ombres, les
+bordures de carte, les gris bleutés et les angles arrondis. Les séparations
+se font au filet fin (`.filet`, `.filet-or`), les boutons sont rectangulaires
+et en capitales espacées.
 
-Elles divergent à chaque correction. **Il faut en choisir une.**
+La palette est volontairement mono-thème (papier crème). Il n'y a pas de mode
+sombre, et il n'y en aura pas : ajouter un thème sombre reviendrait à
+abandonner l'identité.

@@ -1,781 +1,383 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+
+import { BarreReservation } from "@/components/barre-reservation";
+import { Reveal } from "@/components/reveal";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
-  ArrowRight,
-  BarChart3,
-  BellRing,
-  CalendarCheck,
-  Check,
-  Clock4,
-  Filter,
-  Gauge,
-  LineChart,
-  Lock,
-  MessageCircle,
-  Quote,
-  Route,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Target,
-  Users,
-  Zap,
-} from "lucide-react";
+  Ornement,
+  VisuelHammam,
+  VisuelHero,
+  VisuelMariage,
+} from "@/components/visuels";
+import { getService, servicesParCategorie } from "@/lib/catalogue";
+import { SALON } from "@/lib/salon";
+import { dureeLisible, prixLisible } from "@/lib/time";
 
-import { SiteNav } from "@/components/marketing/site-nav";
-import { SiteFooter } from "@/components/marketing/site-footer";
-import { HeroPreview } from "@/components/marketing/hero-preview";
-import { Eyebrow, Section, SectionHeading } from "@/components/marketing/section";
-import { Faq } from "@/components/marketing/faq";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
-
-export const metadata: Metadata = {
-  title: "Estate Growth System — Des propriétaires vendeurs qualifiés, chaque semaine",
-  description:
-    "La plateforme d'acquisition de mandats pour agences immobilières tunisiennes : capture de leads vendeurs, scoring d'intention, relance WhatsApp automatisée, prise de rendez-vous et pilotage temps réel.",
-  alternates: { canonical: "/" },
-};
-
-/* ------------------------------------------------------------------ */
-/*  Content                                                            */
-/* ------------------------------------------------------------------ */
-
-const HERO_PROOF = [
-  { value: "312", label: "leads vendeurs / mois", sub: "moyenne par agence active" },
-  { value: "4 min", label: "temps de réponse", sub: "premier contact automatisé" },
-  { value: "3,4×", label: "mandats signés", sub: "vs. prospection manuelle" },
-];
-
-const PAINS = [
+/**
+ * Témoignages d'exemple. À remplacer par les avis réels des clientes
+ * (Instagram, Google) avant la mise en ligne : rien ici n'est authentique.
+ */
+const AVIS = [
   {
-    icon: Clock4,
-    title: "Le lead refroidit en 30 minutes",
-    body: "Un propriétaire qui demande une estimation contacte en moyenne trois agences le même jour. Celle qui répond en premier signe le mandat dans 4 cas sur 10.",
+    texte:
+      "Safa a fait mon make-up de mariée et celui de ma mère. Dix heures de fête, aucune retouche. Elle a écouté ce que je voulais au lieu de m'imposer sa mode.",
+    nom: "Ines B.",
+    prestation: "Make-up mariée",
   },
   {
-    icon: Filter,
-    title: "80 % du temps part sur des curieux",
-    body: "Sans qualification, vos négociateurs se déplacent pour des biens qui ne seront jamais mis en vente — et manquent ceux qui le seront.",
+    texte:
+      "Je viens chez Rim pour ma couleur depuis deux ans. C'est la première fois qu'un salon respecte mes cheveux au lieu de les cramer. Et l'ambiance est douce, jamais pressée.",
+    nom: "Rania T.",
+    prestation: "Coloration",
   },
   {
-    icon: BarChart3,
-    title: "Aucune visibilité sur ce qui rapporte",
-    body: "Combien coûte un mandat signé ? Quelle source performe ? Sans mesure, chaque dinar de publicité est un pari.",
+    texte:
+      "Le Hammam Spa Aroussa avant mon mariage : trois heures hors du temps. Nour prend soin de chaque détail. J'y suis retournée juste pour le plaisir.",
+    nom: "Mariem G.",
+    prestation: "Hammam Spa Aroussa",
   },
 ];
 
-const PILLARS = [
-  {
-    icon: Target,
-    step: "01",
-    title: "Capter",
-    headline: "Un tunnel d'estimation qui convertit 13 % des visiteurs",
-    body: "Formulaire en 4 étapes conçu pour le propriétaire tunisien : type de bien, quartier, surface, délai de vente. Progression visible, aucun champ inutile, saisie mobile en moins de 90 secondes.",
-    points: [
-      "Estimation instantanée par quartier",
-      "Validation du numéro +216",
-      "Reprise automatique si abandon",
-    ],
-  },
-  {
-    icon: Gauge,
-    step: "02",
-    title: "Qualifier",
-    headline: "Un score d'intention de 0 à 100 sur chaque lead",
-    body: "Le moteur pondère le délai de vente, la valeur estimée, la motivation déclarée et le comportement sur le formulaire. Vos négociateurs travaillent la liste dans le bon ordre, dès le matin.",
-    points: [
-      "Attribution automatique par secteur",
-      "Priorisation des dossiers > 500 000 DT",
-      "Détection des doublons",
-    ],
-  },
-  {
-    icon: MessageCircle,
-    step: "03",
-    title: "Convertir",
-    headline: "Relance WhatsApp automatique en 90 secondes",
-    body: "Séquences prêtes à l'emploi J+0, J+2, J+7 et réactivation à 90 jours. Le propriétaire reçoit un message personnalisé pendant qu'il est encore devant son écran.",
-    points: [
-      "Modèles validés Meta Business",
-      "Prise de rendez-vous intégrée",
-      "Reprise humaine en un clic",
-    ],
-  },
+const INFOS = [
+  { label: "Adresse", lignes: [SALON.adresse, SALON.ville] },
+  { label: "Horaires", lignes: ["7 jours sur 7", "10 h – 19 h"] },
+  { label: "Téléphone", lignes: [SALON.telephone], lien: `tel:+${SALON.telephoneInternational}` },
+  { label: "Instagram", lignes: [`@${SALON.instagram}`], lien: SALON.instagramUrl },
 ];
 
-const FEATURES = [
-  { icon: Route, title: "Routage intelligent", body: "Chaque lead part au bon négociateur selon le secteur, la charge et le taux de conversion." },
-  { icon: BellRing, title: "Alertes temps réel", body: "Notification mobile dès qu'un lead à fort potentiel arrive. Plus aucun dossier oublié." },
-  { icon: CalendarCheck, title: "Agenda synchronisé", body: "Le propriétaire réserve son créneau d'estimation seul. Confirmation et rappel automatiques." },
-  { icon: LineChart, title: "Analytics de revenus", body: "Coût par lead, coût par mandat, valeur du pipeline — par source, par ville, par négociateur." },
-  { icon: Users, title: "Pilotage d'équipe", body: "Temps de réponse, taux de transformation et classement individuel, mis à jour en continu." },
-  { icon: ShieldCheck, title: "Données protégées", body: "Hébergement chiffré, journal d'audit complet, export permanent. Vos leads restent les vôtres." },
-];
+function EnTeteSection({
+  numero,
+  titre,
+  id,
+}: {
+  numero: string;
+  titre: string;
+  id?: string;
+}) {
+  return (
+    <p className="label text-gold" id={id}>
+      {numero} — {titre}
+    </p>
+  );
+}
 
-const RESULTS = [
-  {
-    agency: "Immobilière Carthage",
-    city: "Tunis",
-    before: "9 mandats / trimestre",
-    after: "31 mandats / trimestre",
-    quote: "On ne court plus après les vendeurs. Le matin, la liste est déjà triée par priorité.",
-    person: "Directeur d'agence",
-  },
-  {
-    agency: "Agence Marsa Prestige",
-    city: "La Marsa",
-    before: "72 h de délai de réponse",
-    after: "6 min de délai de réponse",
-    quote: "La relance automatique a doublé notre taux de rendez-vous en six semaines.",
-    person: "Responsable commercial",
-  },
-  {
-    agency: "Sahel Immo",
-    city: "Sousse",
-    before: "Coût par mandat inconnu",
-    after: "410 DT par mandat signé",
-    quote: "Pour la première fois, je sais exactement combien me coûte un mandat.",
-    person: "Gérante",
-  },
-];
-
-const PLANS = [
-  {
-    name: "Starter",
-    price: "590",
-    tagline: "Pour l'agence indépendante qui structure enfin son acquisition.",
-    features: [
-      "Jusqu'à 120 leads vendeurs / mois",
-      "3 utilisateurs",
-      "Tunnel d'estimation + CRM",
-      "Relance WhatsApp (2 séquences)",
-      "Tableau de bord analytics",
-      "Support e-mail sous 24 h",
-    ],
-    cta: "Démarrer",
-    featured: false,
-  },
-  {
-    name: "Growth",
-    price: "1 200",
-    tagline: "Le standard des agences en croissance sur le Grand Tunis et le Sahel.",
-    features: [
-      "Jusqu'à 400 leads vendeurs / mois",
-      "8 utilisateurs",
-      "Scoring d'intention avancé",
-      "Séquences WhatsApp illimitées",
-      "Routage automatique par secteur",
-      "Agenda et rappels automatiques",
-      "Accompagnement mensuel dédié",
-    ],
-    cta: "Choisir Growth",
-    featured: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Sur mesure",
-    tagline: "Réseaux multi-agences et promoteurs avec plusieurs points de vente.",
-    features: [
-      "Volume de leads illimité",
-      "Utilisateurs illimités",
-      "Multi-agences et permissions fines",
-      "API et intégrations sur mesure",
-      "Journal d'audit et conformité",
-      "Interlocuteur unique + SLA 4 h",
-    ],
-    cta: "Parler à un expert",
-    featured: false,
-  },
-];
-
-const FAQ_ITEMS = [
-  {
-    question: "En combien de temps les premiers leads arrivent-ils ?",
-    answer:
-      "Le tunnel d'estimation est en ligne sous 72 heures. Les premières demandes de propriétaires arrivent généralement dans la première semaine de diffusion, le temps que les campagnes sortent de leur phase d'apprentissage.",
-  },
-  {
-    question: "Est-ce que ce sont de vrais propriétaires vendeurs ?",
-    answer:
-      "Chaque lead a rempli un formulaire détaillé : type de bien, quartier, surface, délai de vente et motivation. Le score d'intention vous indique lesquels sont prêts à signer maintenant et lesquels demandent un travail de fond. Vous ne payez pas pour du volume, vous pilotez de la qualité.",
-  },
-  {
-    question: "Faut-il des compétences techniques ?",
-    answer:
-      "Aucune. La plateforme est livrée configurée pour votre secteur et vos types de biens. Vos négociateurs n'ont qu'une chose à faire : ouvrir la liste du jour et appeler du haut vers le bas.",
-  },
-  {
-    question: "Comment fonctionne la relance WhatsApp ?",
-    answer:
-      "Nous connectons votre numéro WhatsApp Business officiel. Dès qu'un formulaire est validé, un message personnalisé part automatiquement. Vos équipes reprennent la conversation à la main quand le propriétaire répond — l'automatisation s'arrête d'elle-même.",
-  },
-  {
-    question: "À qui appartiennent les données ?",
-    answer:
-      "À votre agence, sans réserve. Export CSV complet disponible à tout moment, y compris après résiliation. Aucun lead n'est revendu ni partagé avec une autre agence.",
-  },
-  {
-    question: "Et si nous voulons arrêter ?",
-    answer:
-      "L'abonnement est mensuel et sans engagement au-delà des 90 premiers jours, le temps nécessaire pour que les campagnes atteignent leur régime. Vous partez avec l'intégralité de votre base.",
-  },
-];
-
-/* ------------------------------------------------------------------ */
-
-export default function LandingPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        name: "Estate Growth System",
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        description:
-          "Plateforme d'acquisition et de conversion de leads vendeurs pour les agences immobilières tunisiennes.",
-        offers: {
-          "@type": "Offer",
-          price: "590",
-          priceCurrency: "TND",
-          availability: "https://schema.org/InStock",
-        },
-        areaServed: { "@type": "Country", name: "Tunisie" },
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ_ITEMS.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      },
-    ],
-  };
+export default function Accueil() {
+  const categories = servicesParCategorie();
+  const mariee = getService("makeup-mariee");
+  const hammam = getService("hammam-spa-aroussa");
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        // Static, developer-authored object — no user input reaches this string.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <SiteHeader />
 
-      <SiteNav />
+      <main id="contenu" className="relative z-1 pb-[5.5rem] md:pb-0">
+        {/* ---------------------------------------------------------- */}
+        {/* Hero                                                        */}
+        {/* ---------------------------------------------------------- */}
+        <section className="relative flex min-h-[calc(100svh-5rem)] items-center overflow-hidden">
+          <VisuelHero className="fondu-gauche pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[42%] md:block" />
 
-      <main id="contenu">
-        {/* ============================= HERO ============================= */}
-        <section className="relative overflow-hidden px-5 pb-24 pt-28 sm:px-8 sm:pb-32 sm:pt-36">
-          <div
-            aria-hidden
-            className="mask-fade-b pointer-events-none absolute inset-0 -z-10 bg-grid opacity-[0.55] dark:opacity-40"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full opacity-60 blur-[100px]"
-            style={{ background: "radial-gradient(circle, var(--surface-glow), transparent 65%)" }}
-          />
+          <div className="contenu relative w-full py-20">
+            <Reveal>
+              <p className="label text-gold">Hammam-Lif · Depuis {SALON.fondee}</p>
+            </Reveal>
 
-          <div className="mx-auto w-full max-w-6xl">
-            <Reveal mode="mount" className="flex flex-col items-center text-center">
-              <Eyebrow>
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-70" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-success" />
-                </span>
-                Conçu pour le marché immobilier tunisien
-              </Eyebrow>
-
-              <h1 className="mt-7 max-w-4xl text-balance text-[2.5rem] leading-[1.05] tracking-[-0.03em] sm:text-6xl md:text-[4.25rem]">
-                Des propriétaires <span className="text-gradient">vendeurs</span>,
-                <br className="hidden sm:block" /> livrés chaque semaine.
+            <Reveal delai={0.08}>
+              <h1 className="mt-9 font-serif text-[40px] leading-[1.02] tracking-[0.06em] uppercase md:mt-12 md:text-[72px]">
+                Glow &amp; Co
               </h1>
+            </Reveal>
 
-              <p className="mt-6 max-w-2xl text-pretty text-[16px] leading-relaxed text-muted-foreground sm:text-lg">
-                Estate Growth System capte, qualifie et relance automatiquement les propriétaires
-                qui veulent vendre à Tunis, Sousse, Sfax et sur tout le littoral. Votre équipe ne
-                prospecte plus&nbsp;: elle signe des mandats.
+            <Reveal delai={0.16}>
+              <p className="mt-7 max-w-md text-[15px] tracking-[0.02em] text-ink/70 md:mt-9 md:text-base">
+                {SALON.baseline} · Hammam-Lif
               </p>
+            </Reveal>
 
-              <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-                <Button asChild size="xl" className="w-full sm:w-auto">
-                  <Link href="/estimation">
-                    Recevoir mes premiers leads
-                    <ArrowRight />
-                  </Link>
-                </Button>
-                <Button asChild size="xl" variant="outline" className="w-full sm:w-auto">
-                  <Link href="/dashboard">Explorer la plateforme</Link>
-                </Button>
+            <Reveal delai={0.24}>
+              <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-5 md:mt-16">
+                <Link href="/reservation" className="bouton">
+                  Réserver
+                </Link>
+                <Link href="#prestations" className="lien text-[13px] tracking-wide">
+                  Voir les prestations
+                </Link>
               </div>
-
-              <p className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-success" aria-hidden />
-                  Mise en ligne sous 72 h
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-success" aria-hidden />
-                  Sans engagement après 90 jours
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="size-3.5 text-success" aria-hidden />
-                  Vos leads restent les vôtres
-                </span>
-              </p>
             </Reveal>
-
-            <Reveal mode="mount" delay={0.18} className="mt-16 sm:mt-20">
-              <HeroPreview />
-            </Reveal>
-
-            <StaggerGroup className="mt-24 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
-              {HERO_PROOF.map((item) => (
-                <StaggerItem key={item.label} className="bg-card px-6 py-7 text-center">
-                  <p className="tnum text-4xl font-semibold tracking-[-0.03em]">{item.value}</p>
-                  <p className="mt-2 text-sm font-medium">{item.label}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{item.sub}</p>
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-            <p className="mt-3 text-center text-[11px] text-muted-foreground">
-              Chiffres illustratifs issus de l&apos;environnement de démonstration.
-            </p>
           </div>
         </section>
 
-        {/* ============================ PROBLEM =========================== */}
-        <Section className="border-t border-border bg-card/30">
-          <SectionHeading
-            eyebrow="Le vrai problème"
-            title="Vous ne manquez pas d'acheteurs. Vous manquez de mandats."
-            description="Sur le marché tunisien, la rareté n'est pas la demande — elle est du côté du stock. L'agence qui gagne est celle qui parle au propriétaire avant les autres."
-          />
+        {/* ---------------------------------------------------------- */}
+        {/* Phrase d'intro                                              */}
+        {/* ---------------------------------------------------------- */}
+        <section className="section filet">
+          <div className="contenu">
+            <Reveal className="max-w-3xl">
+              <p className="exergue">
+                Un studio, trois mains, et le temps qu'il faut. Depuis {SALON.fondee},{" "}
+                {SALON.fondatrice} et son équipe reçoivent à Boumhal Bel Air les femmes
+                qui veulent qu'on regarde leurs cheveux, leur peau et leur visage avant
+                de sortir un pinceau.
+              </p>
+            </Reveal>
+            <Reveal delai={0.1}>
+              <Ornement className="mt-14 h-16 w-3" />
+            </Reveal>
+          </div>
+        </section>
 
-          <StaggerGroup className="mt-14 grid gap-5 md:grid-cols-3">
-            {PAINS.map((pain) => (
-              <StaggerItem key={pain.title}>
-                <Card className="h-full bg-background p-6">
-                  <span className="inline-flex size-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-                    <pain.icon className="size-5" aria-hidden />
-                  </span>
-                  <h3 className="mt-5 text-[17px]">{pain.title}</h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">
-                    {pain.body}
-                  </p>
-                </Card>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </Section>
+        {/* ---------------------------------------------------------- */}
+        {/* 01 — Prestations : liste éditoriale, jamais une grille      */}
+        {/* ---------------------------------------------------------- */}
+        <section id="prestations" className="section filet scroll-mt-24">
+          <div className="contenu">
+            <div className="md:flex md:items-end md:justify-between md:gap-10">
+              <div>
+                <EnTeteSection numero="01" titre="Prestations" />
+                <h2 className="titre-section mt-6 max-w-xl">
+                  La carte du studio
+                </h2>
+              </div>
+              <p className="mt-6 max-w-sm text-[15px] text-ink/65 md:mt-0 md:text-right">
+                Durées réelles, prix en dinars. Chaque rendez-vous est réservé pour
+                vous seule&nbsp;: aucune prestation n'est menée en parallèle.
+              </p>
+            </div>
 
-        {/* ============================ SYSTEM ============================ */}
-        <Section id="systeme" className="border-t border-border">
-          <SectionHeading
-            eyebrow="Le système"
-            title="Trois mécaniques, une seule promesse : des mandats signés."
-            description="Ce n'est pas une campagne publicitaire. C'est une chaîne complète, du premier clic du propriétaire jusqu'à la signature."
-          />
-
-          <div className="mt-16 flex flex-col gap-6">
-            {PILLARS.map((pillar, i) => (
-              <Reveal key={pillar.step}>
-                <Card className="grid gap-8 overflow-hidden bg-card p-7 sm:p-9 lg:grid-cols-[1.05fr_1fr] lg:items-center">
-                  <div className={cn(i % 2 === 1 && "lg:order-2")}>
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <pillar.icon className="size-5" aria-hidden />
+            <div className="mt-16 md:mt-24">
+              {categories.map((groupe, index) => (
+                <Reveal key={groupe.categorie} delai={index * 0.04}>
+                  <div className="mt-14 first:mt-0">
+                    <div className="filet-or flex items-baseline gap-4 pt-5">
+                      <span className="label text-ink/45">
+                        {String(index + 1).padStart(2, "0")}
                       </span>
-                      <div>
-                        <p className="tnum text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                          Étape {pillar.step}
-                        </p>
-                        <p className="text-sm font-semibold text-primary">{pillar.title}</p>
-                      </div>
+                      <h3 className="label text-ink">{groupe.categorie}</h3>
                     </div>
 
-                    <h3 className="mt-6 max-w-md text-2xl leading-tight sm:text-[1.75rem]">
-                      {pillar.headline}
-                    </h3>
-                    <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-                      {pillar.body}
-                    </p>
-
-                    <ul className="mt-6 space-y-2.5">
-                      {pillar.points.map((point) => (
-                        <li key={point} className="flex items-start gap-2.5 text-sm">
-                          <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                          <span>{point}</span>
+                    <ul>
+                      {groupe.services.map((service) => (
+                        <li key={service.id} className="filet">
+                          <Link
+                            href={`/reservation?prestation=${service.id}`}
+                            className="group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-5 md:py-6"
+                          >
+                            <span className="flex min-w-0 shrink flex-col">
+                              <span className="font-serif text-xl md:text-2xl">
+                                <span className="lien">{service.nom}</span>
+                              </span>
+                              {service.note && (
+                                <span className="mt-1 text-[13px] text-ink/55">
+                                  {service.note}
+                                </span>
+                              )}
+                            </span>
+                            <span className="flex shrink-0 items-baseline gap-6 tabular-nums md:gap-10">
+                              <span className="text-[13px] tracking-wide text-ink/55">
+                                {dureeLisible(service.duree)}
+                              </span>
+                              <span className="min-w-[4.5rem] text-right font-serif text-xl md:text-2xl">
+                                {prixLisible(service.prix)}
+                              </span>
+                            </span>
+                          </Link>
                         </li>
                       ))}
                     </ul>
                   </div>
-
-                  <PillarVisual index={i} className={cn(i % 2 === 1 && "lg:order-1")} />
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-        </Section>
-
-        {/* =========================== FEATURES =========================== */}
-        <Section className="border-t border-border bg-card/30">
-          <SectionHeading
-            eyebrow="La plateforme"
-            title="Tout ce dont une agence a besoin. Rien de plus."
-            description="Chaque écran a été dessiné avec des négociateurs qui travaillent sur le terrain, pas dans un bureau produit."
-          />
-
-          <StaggerGroup className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature) => (
-              <StaggerItem key={feature.title}>
-                <Card interactive className="h-full bg-background p-6">
-                  <span className="inline-flex size-10 items-center justify-center rounded-lg bg-muted text-foreground">
-                    <feature.icon className="size-[18px]" aria-hidden />
-                  </span>
-                  <h3 className="mt-4 text-base">{feature.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {feature.body}
-                  </p>
-                </Card>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </Section>
-
-        {/* =========================== RESULTS ============================ */}
-        <Section id="resultats" className="border-t border-border">
-          <SectionHeading
-            eyebrow="Résultats"
-            title="Ce que change un système d'acquisition."
-            description="Trois agences, trois situations de départ différentes, la même mécanique."
-          />
-
-          <StaggerGroup className="mt-14 grid gap-5 lg:grid-cols-3">
-            {RESULTS.map((result) => (
-              <StaggerItem key={result.agency}>
-                <Card className="flex h-full flex-col p-7">
-                  <Quote className="size-6 text-primary/40" aria-hidden />
-                  <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed">
-                    « {result.quote} »
-                  </blockquote>
-
-                  <div className="mt-6 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-muted/60 p-3">
-                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                        Avant
-                      </p>
-                      <p className="mt-1 text-[13px] font-medium text-muted-foreground line-through decoration-destructive/50">
-                        {result.before}
-                      </p>
-                    </div>
-                    <div className="rounded-lg bg-success/10 p-3">
-                      <p className="text-[10px] font-medium uppercase tracking-wide text-success">
-                        Après
-                      </p>
-                      <p className="mt-1 text-[13px] font-semibold">{result.after}</p>
-                    </div>
-                  </div>
-
-                  <Separator className="my-5" />
-
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">
-                      {result.agency
-                        .split(" ")
-                        .map((w) => w[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium">{result.agency}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {result.person} · {result.city}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-
-          <Reveal className="mt-6">
-            <p className="text-center text-[11px] text-muted-foreground">
-              Témoignages et agences fictifs, présentés à titre d&apos;illustration du produit.
-            </p>
-          </Reveal>
-        </Section>
-
-        {/* =========================== PRICING ============================ */}
-        <Section id="tarifs" className="border-t border-border bg-card/30">
-          <SectionHeading
-            eyebrow="Tarifs"
-            title="Un mandat signé rembourse l'abonnement."
-            description="À une commission moyenne de 3 % sur un bien à 400 000 DT, le premier mandat couvre près d'une année de plateforme."
-          />
-
-          <div className="mt-14 grid gap-5 lg:grid-cols-3 lg:items-start">
-            {PLANS.map((plan) => (
-              <Reveal key={plan.name} delay={plan.featured ? 0.06 : 0}>
-                <Card
-                  className={cn(
-                    "relative flex h-full flex-col p-7",
-                    plan.featured
-                      ? "border-primary/40 bg-background shadow-elevated lg:-mt-4 lg:py-9"
-                      : "bg-background",
-                  )}
-                >
-                  {plan.featured && (
-                    <Badge className="absolute -top-2.5 left-7" variant="solid">
-                      <Sparkles />
-                      Le plus choisi
-                    </Badge>
-                  )}
-
-                  <h3 className="text-lg">{plan.name}</h3>
-                  <p className="mt-1.5 min-h-10 text-sm leading-relaxed text-muted-foreground">
-                    {plan.tagline}
-                  </p>
-
-                  <div className="mt-6 flex items-baseline gap-1.5">
-                    <span className="tnum text-4xl font-semibold tracking-[-0.03em]">
-                      {plan.price}
-                    </span>
-                    {plan.price !== "Sur mesure" && (
-                      <span className="text-sm text-muted-foreground">DT / mois</span>
-                    )}
-                  </div>
-
-                  <Button
-                    asChild
-                    size="lg"
-                    variant={plan.featured ? "default" : "outline"}
-                    className="mt-6 w-full"
-                  >
-                    <Link href="/estimation">{plan.cta}</Link>
-                  </Button>
-
-                  <ul className="mt-7 space-y-3">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2.5 text-sm">
-                        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                        <span className="text-muted-foreground">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="mt-8">
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-success" aria-hidden /> Facturation en dinars,
-                TVA incluse
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Zap className="size-4 text-success" aria-hidden /> Installation et formation
-                offertes
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Star className="size-4 text-success" aria-hidden /> Accompagnement en français et
-                en arabe
-              </span>
-            </div>
-          </Reveal>
-        </Section>
-
-        {/* ============================== FAQ ============================= */}
-        <Section id="faq" className="border-t border-border">
-          <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <SectionHeading
-                align="left"
-                eyebrow="FAQ"
-                title="Les questions que posent tous les directeurs d'agence."
-                description="Une question qui n'est pas ici ? Notre équipe répond en moins de 24 heures ouvrées."
-              />
-              <Button asChild variant="outline" size="lg" className="mt-7">
-                <Link href="/estimation">
-                  Parler à un expert
-                  <ArrowRight />
-                </Link>
-              </Button>
+                </Reveal>
+              ))}
             </div>
 
+            <div className="filet mt-16 pt-10">
+              <Link href="/reservation" className="bouton">
+                Prendre rendez-vous
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------- */}
+        {/* 02 — Mariage                                                */}
+        {/* ---------------------------------------------------------- */}
+        <section id="mariage" className="section filet scroll-mt-24">
+          <div className="contenu grid gap-14 md:grid-cols-[1fr_1.05fr] md:items-center md:gap-20">
             <Reveal>
-              <Faq items={FAQ_ITEMS} />
+              <div className="relative">
+                <VisuelMariage className="h-[26rem] w-full object-cover md:h-[38rem]" />
+              </div>
+            </Reveal>
+
+            <Reveal delai={0.1}>
+              <div>
+                <EnTeteSection numero="02" titre="Mariage" />
+                <h2 className="titre-section mt-6">
+                  Le jour où
+                  <br />
+                  tout se voit
+                </h2>
+                <p className="mt-8 max-w-md text-[15px] leading-[1.85] text-ink/70">
+                  {SALON.fondatrice} accompagne les mariées de Hammam-Lif et de tout
+                  Ben Arous depuis {SALON.fondee}. Essai make-up avant le jour J,
+                  chignon ou brushing travaillé, tenue garantie du matin jusqu'à la fin
+                  de la soirée. Le studio se réserve entièrement pour vous et vos
+                  proches si vous le souhaitez.
+                </p>
+
+                <dl className="filet mt-10 pt-6">
+                  {mariee && (
+                    <div className="flex items-baseline justify-between gap-6 py-3">
+                      <dt className="text-[15px]">Make-up mariée</dt>
+                      <dd className="shrink-0 text-[13px] tracking-wide text-ink/60 tabular-nums">
+                        {dureeLisible(mariee.duree)} · {prixLisible(mariee.prix)}
+                      </dd>
+                    </div>
+                  )}
+                  {hammam && (
+                    <div className="filet flex items-baseline justify-between gap-6 py-3">
+                      <dt className="text-[15px]">Hammam Spa Aroussa</dt>
+                      <dd className="shrink-0 text-[13px] tracking-wide text-ink/60 tabular-nums">
+                        {dureeLisible(hammam.duree)} · {prixLisible(hammam.prix)}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+
+                <Link
+                  href="/reservation?prestation=makeup-mariee"
+                  className="bouton bouton-ligne mt-10"
+                >
+                  Réserver un essai
+                </Link>
+              </div>
             </Reveal>
           </div>
-        </Section>
+        </section>
 
-        {/* ============================ FINAL CTA ========================= */}
-        <Section className="border-t border-border">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-7 py-16 text-center sm:px-14 sm:py-20">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-10 bg-dots opacity-60"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-0 -z-10 h-72 w-[640px] -translate-x-1/2 rounded-full opacity-80 blur-[90px]"
-                style={{
-                  background: "radial-gradient(circle, var(--surface-glow), transparent 70%)",
-                }}
-              />
+        {/* ---------------------------------------------------------- */}
+        {/* 03 — Hammam Spa Aroussa                                     */}
+        {/* ---------------------------------------------------------- */}
+        <section id="hammam" className="section filet scroll-mt-24">
+          <div className="contenu">
+            <div className="grid gap-12 md:grid-cols-[1fr_1.4fr] md:items-end md:gap-20">
+              <Reveal>
+                <div>
+                  <EnTeteSection numero="03" titre="Hammam & Spa" />
+                  <h2 className="titre-section mt-6">
+                    Hammam
+                    <br />
+                    Spa Aroussa
+                  </h2>
+                </div>
+              </Reveal>
 
-              <h2 className="mx-auto max-w-2xl text-balance text-3xl leading-[1.12] sm:text-[2.75rem]">
-                Pendant que vous lisez cette page, un propriétaire cherche une agence.
-              </h2>
-              <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-                Mettez votre système d&apos;acquisition en ligne cette semaine. Les premiers leads
-                arrivent avant la fin du mois.
-              </p>
-
-              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Button asChild size="xl" className="w-full sm:w-auto">
-                  <Link href="/estimation">
-                    Lancer mon système
-                    <ArrowRight />
-                  </Link>
-                </Button>
-                <Button asChild size="xl" variant="ghost" className="w-full sm:w-auto">
-                  <Link href="/dashboard">Voir la plateforme d&apos;abord</Link>
-                </Button>
-              </div>
-
-              <p className="mt-6 text-[13px] text-muted-foreground">
-                Aucune carte bancaire requise pour la démonstration.
-              </p>
+              <Reveal delai={0.08}>
+                <p className="max-w-lg text-[15px] leading-[1.85] text-ink/70">
+                  Le rituel complet de la mariée tunisienne, en trois heures&nbsp;:
+                  gommage au savon noir, gant de kessa, masque au ghassoul, enveloppement
+                  et modelage. On en ressort la peau nette et l'esprit ailleurs. À
+                  réserver idéalement deux à trois jours avant la cérémonie.
+                </p>
+              </Reveal>
             </div>
-          </Reveal>
-        </Section>
+
+            <Reveal delai={0.12}>
+              <VisuelHammam className="mt-14 h-64 w-full object-cover md:mt-20 md:h-[30rem]" />
+            </Reveal>
+
+            <Reveal delai={0.16}>
+              <div className="filet mt-10 flex flex-wrap items-center justify-between gap-6 pt-6">
+                <p className="text-[13px] tracking-wide text-ink/60 tabular-nums">
+                  {hammam && `${dureeLisible(hammam.duree)} · ${prixLisible(hammam.prix)} · avec Nour`}
+                </p>
+                <Link
+                  href="/reservation?prestation=hammam-spa-aroussa"
+                  className="bouton bouton-ligne"
+                >
+                  Réserver le rituel
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------- */}
+        {/* 04 — Avis                                                   */}
+        {/* ---------------------------------------------------------- */}
+        <section className="section filet">
+          <div className="contenu">
+            <EnTeteSection numero="04" titre="Elles en parlent" />
+
+            <div className="mt-14 grid gap-px md:mt-20 md:grid-cols-3 md:bg-[color:var(--filet)]">
+              {AVIS.map((avis, index) => (
+                <Reveal key={avis.nom} delai={index * 0.07} className="bg-cream">
+                  <figure className="filet h-full pt-8 md:border-t-0 md:px-8 md:first:pl-0 md:last:pr-0">
+                    <blockquote className="font-serif text-xl leading-[1.5] md:text-[1.375rem]">
+                      « {avis.texte} »
+                    </blockquote>
+                    <figcaption className="mt-7 text-[13px] tracking-wide text-ink/55">
+                      {avis.nom} — {avis.prestation}
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+
+            <p className="mt-12 text-xs text-ink/40 italic">
+              Témoignages d'exemple, à remplacer par les avis réels des clientes.
+            </p>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------- */}
+        {/* 05 — Infos pratiques                                        */}
+        {/* ---------------------------------------------------------- */}
+        <section id="infos" className="section filet scroll-mt-24">
+          <div className="contenu">
+            <EnTeteSection numero="05" titre="Infos pratiques" />
+
+            <div className="mt-14 grid gap-10 sm:grid-cols-2 md:mt-20 md:grid-cols-4">
+              {INFOS.map((info) => (
+                <div key={info.label} className="filet-or pt-5">
+                  <p className="label text-ink/45">{info.label}</p>
+                  <div className="mt-4 space-y-1 text-[15px]">
+                    {info.lignes.map((ligne) =>
+                      info.lien ? (
+                        <p key={ligne}>
+                          <a
+                            href={info.lien}
+                            className="lien"
+                            {...(info.lien.startsWith("http")
+                              ? { target: "_blank", rel: "noreferrer" }
+                              : {})}
+                          >
+                            {ligne}
+                          </a>
+                        </p>
+                      ) : (
+                        <p key={ligne}>{ligne}</p>
+                      ),
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="filet mt-16 flex flex-wrap items-center justify-between gap-8 pt-10">
+              <p className="exergue max-w-md">
+                On vous attend à Boumhal Bel Air, près de la station Shell.
+              </p>
+              <Link href="/reservation" className="bouton">
+                Réserver
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <SiteFooter />
+      <BarreReservation />
     </>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Per-pillar illustrative visuals — drawn, never screenshotted       */
-/* ------------------------------------------------------------------ */
-
-function PillarVisual({ index, className }: { index: number; className?: string }) {
-  const shell =
-    "relative flex min-h-[290px] flex-col justify-center overflow-hidden rounded-xl border border-border bg-muted/30 p-5";
-
-  if (index === 0) {
-    return (
-      <div className={cn(shell, className)} aria-hidden>
-        <div className="mx-auto w-full max-w-xs rounded-xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Étape 3 sur 4</span>
-            <span className="tnum font-medium text-primary">75 %</span>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-3/4 rounded-full bg-primary" />
-          </div>
-
-          <p className="mt-5 text-[13px] font-medium">Quelle est la surface du bien ?</p>
-          <div className="mt-3 rounded-lg border border-primary bg-background px-3 py-2.5 text-[13px] ring-[3px] ring-ring/20">
-            <span className="tnum">142</span> <span className="text-muted-foreground">m²</span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {["S+2", "S+3", "S+4", "S+5"].map((label, i) => (
-              <div
-                key={label}
-                className={cn(
-                  "rounded-lg border px-3 py-2 text-center text-[12px]",
-                  i === 1
-                    ? "border-primary bg-primary/[0.07] font-medium text-primary"
-                    : "border-border bg-background text-muted-foreground",
-                )}
-              >
-                {label}
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 rounded-lg bg-primary px-3 py-2.5 text-center text-[12px] font-medium text-primary-foreground">
-            Continuer
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (index === 1) {
-    const rows = [
-      { name: "Sarra B.", score: 92, tag: "Immédiat" },
-      { name: "Karim T.", score: 78, tag: "Sous 3 mois" },
-      { name: "Ines J.", score: 64, tag: "Sous 6 mois" },
-      { name: "Walid M.", score: 31, tag: "Se renseigne" },
-    ];
-
-    return (
-      <div className={cn(shell, className)} aria-hidden>
-        <div className="mx-auto w-full max-w-xs space-y-2">
-          {rows.map((row) => (
-            <div
-              key={row.name}
-              className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-medium">{row.name}</span>
-                <span className="block text-[10px] text-muted-foreground">{row.tag}</span>
-              </span>
-              <span
-                className={cn(
-                  "tnum grid size-9 shrink-0 place-items-center rounded-lg text-[12px] font-semibold",
-                  row.score >= 80
-                    ? "bg-success/12 text-success"
-                    : row.score >= 60
-                      ? "bg-warning/15 text-warning"
-                      : "bg-muted text-muted-foreground",
-                )}
-              >
-                {row.score}
-              </span>
-            </div>
-          ))}
-          <p className="pt-1 text-center text-[10px] text-muted-foreground">
-            Trié automatiquement par intention de vente
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={cn(shell, className)} aria-hidden>
-      <div className="mx-auto w-full max-w-xs space-y-2.5">
-        <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-[12px] leading-relaxed text-primary-foreground">
-          Bonjour Sarra, votre estimation pour la villa à La Marsa est prête. Quel créneau vous
-          arrange cette semaine ?
-          <span className="mt-1 block text-right text-[9px] opacity-70">09:41 · automatique</span>
-        </div>
-        <div className="max-w-[80%] rounded-2xl rounded-bl-sm bg-card px-3.5 py-2.5 text-[12px] leading-relaxed ring-hairline">
-          Bonjour, jeudi 17h ça m&apos;irait très bien.
-          <span className="mt-1 block text-[9px] text-muted-foreground">09:47</span>
-        </div>
-        <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-[12px] leading-relaxed text-primary-foreground">
-          Parfait, c&apos;est noté. Vous recevez la confirmation par SMS.
-          <span className="mt-1 block text-right text-[9px] opacity-70">09:48 · Sarra B.A.</span>
-        </div>
-        <div className="flex items-center justify-center gap-1.5 pt-2 text-[10px] text-success">
-          <CalendarCheck className="size-3" />
-          Rendez-vous créé automatiquement
-        </div>
-      </div>
-    </div>
   );
 }

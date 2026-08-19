@@ -11,3 +11,6 @@ yarn-error.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Base SQLite locale (recréée et semée au premier démarrage)
+data/

@@ -1,163 +1,36 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/*  Estate Growth System — design tokens                               */
-/*  Palette is authored in OKLCH for perceptually even ramps.          */
+/*  Glow & Co — système visuel                                         */
+/*                                                                     */
+/*  Papier crème, encre presque noire, sauge et doré pour les filets.  */
+/*  Volontairement mono-thème : c'est une identité de magazine, pas    */
+/*  une interface. Pas de carte, pas d'ombre, pas d'angle arrondi.     */
 /* ------------------------------------------------------------------ */
 
-:root {
-  --radius: 0.75rem;
+@theme {
+  --color-cream: #faf7f2;
+  --color-ink: #1a1a18;
+  --color-sage: #8fa98b;
+  --color-gold: #c9a961;
 
-  --background: oklch(0.994 0 0);
-  --foreground: oklch(0.19 0.012 264);
+  /* Nuances tirées du même papier, pour les aplats et les images. */
+  --color-blush: #efe3d8;
+  --color-sand: #efe9df;
+  --color-clay: #ded2c4;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.012 264);
-
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.012 264);
-
-  --primary: oklch(0.52 0.212 269);
-  --primary-foreground: oklch(0.99 0 0);
-
-  --secondary: oklch(0.968 0.004 264);
-  --secondary-foreground: oklch(0.28 0.014 264);
-
-  --muted: oklch(0.972 0.003 264);
-  --muted-foreground: oklch(0.53 0.017 264);
-
-  --accent: oklch(0.962 0.008 269);
-  --accent-foreground: oklch(0.32 0.05 269);
-
-  --destructive: oklch(0.58 0.216 27);
-  --destructive-foreground: oklch(0.99 0 0);
-
-  --success: oklch(0.63 0.15 156);
-  --success-foreground: oklch(0.99 0 0);
-
-  --warning: oklch(0.72 0.16 68);
-  --warning-foreground: oklch(0.21 0.03 68);
-
-  --border: oklch(0.918 0.005 264);
-  --input: oklch(0.918 0.005 264);
-  --ring: oklch(0.52 0.212 269);
-
-  /* ----------------------------------------------------------------
-   * Categorical data-viz ramp.
-   * Hues are interleaved so *adjacent* slots sit far apart on the wheel,
-   * and the set was machine-validated rather than eyeballed:
-   *   lightness band PASS · chroma floor PASS
-   *   worst adjacent CVD ΔE 11.8 (floor is 8) · normal-vision ΔE 27.9
-   *   chart-2 lands under 3:1 vs the light surface — which is why every
-   *   chart in this app ships a legend, direct labels and a table view.
-   * Assign these in fixed order; never cycle, never reorder by rank.
-   * ---------------------------------------------------------------- */
-  --chart-1: oklch(0.48 0.2 264);
-  --chart-2: oklch(0.77 0.16 52);
-  --chart-3: oklch(0.63 0.12 186);
-  --chart-4: oklch(0.55 0.2 326);
-  --chart-5: oklch(0.71 0.16 132);
-  --chart-6: oklch(0.53 0.15 292);
-
-  --surface-glow: oklch(0.52 0.212 269 / 0.08);
-}
-
-.dark {
-  --background: oklch(0.155 0.011 266);
-  --foreground: oklch(0.96 0.003 264);
-
-  --card: oklch(0.187 0.013 266);
-  --card-foreground: oklch(0.96 0.003 264);
-
-  --popover: oklch(0.196 0.014 266);
-  --popover-foreground: oklch(0.96 0.003 264);
-
-  --primary: oklch(0.68 0.176 271);
-  --primary-foreground: oklch(0.16 0.02 271);
-
-  --secondary: oklch(0.245 0.015 266);
-  --secondary-foreground: oklch(0.94 0.004 264);
-
-  --muted: oklch(0.238 0.014 266);
-  --muted-foreground: oklch(0.70 0.018 264);
-
-  --accent: oklch(0.268 0.032 269);
-  --accent-foreground: oklch(0.92 0.02 269);
-
-  --destructive: oklch(0.66 0.196 25);
-  --destructive-foreground: oklch(0.16 0.02 25);
-
-  --success: oklch(0.72 0.152 158);
-  --success-foreground: oklch(0.16 0.02 158);
-
-  --warning: oklch(0.79 0.152 70);
-  --warning-foreground: oklch(0.18 0.03 70);
-
-  --border: oklch(0.99 0 0 / 0.10);
-  --input: oklch(0.99 0 0 / 0.13);
-  --ring: oklch(0.68 0.176 271);
-
-  /* Dark steps are *selected*, not an automatic flip: same hues, re-stepped
-   * into the dark lightness band and re-validated against the dark surface.
-   * worst adjacent CVD ΔE 11.2 · normal-vision ΔE 24.6 · no contrast relief needed. */
-  --chart-1: oklch(0.61 0.18 264);
-  --chart-2: oklch(0.64 0.15 52);
-  --chart-3: oklch(0.66 0.12 186);
-  --chart-4: oklch(0.57 0.17 326);
-  --chart-5: oklch(0.63 0.15 132);
-  --chart-6: oklch(0.6 0.14 292);
-
-  --surface-glow: oklch(0.68 0.176 271 / 0.14);
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-chart-6: var(--chart-6);
-
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-mono-stack), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 10px);
+  --radius: 0;
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  :root {
+    color-scheme: light;
+    --filet: color-mix(in srgb, var(--color-ink) 13%, transparent);
+    --filet-fort: color-mix(in srgb, var(--color-ink) 26%, transparent);
+    --filet-or: color-mix(in srgb, var(--color-gold) 55%, transparent);
   }
 
   html {
@@ -165,169 +38,231 @@
     scroll-behavior: smooth;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.75;
+    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Optical tightening — Apple/Linear-style display type */
+  /* Grain de papier : quelques pourcents, juste assez pour casser l'aplat. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
   h1, h2, h3, h4 {
-    @apply font-semibold tracking-[-0.022em];
-    text-wrap: balance;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
   }
 
-  p {
-    text-wrap: pretty;
-  }
-
-  /* Numbers must never jitter in tables, KPIs or charts */
-  .tnum {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    border-radius: 0;
   }
 
   :focus-visible {
-    @apply outline-ring outline-2 outline-offset-2;
+    outline: 1px solid var(--color-ink);
+    outline-offset: 4px;
   }
 
   ::selection {
-    background: var(--surface-glow);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+    background: var(--color-gold);
+    color: var(--color-cream);
   }
 }
 
-@layer utilities {
-  /* Fine hairline grid used behind hero + section breaks */
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size: 64px 64px;
+@layer components {
+  /* --- Trame ------------------------------------------------------- */
+
+  .contenu {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
   }
 
-  .bg-dots {
-    background-image: radial-gradient(var(--border) 1px, transparent 1px);
-    background-size: 22px 22px;
+  .contenu-etroit {
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
   }
 
-  .mask-fade-b {
-    mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
-  }
-
-  .mask-fade-edges {
-    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  }
-
-  /* Gradient text used sparingly, once per page at most */
-  .text-gradient {
-    background: linear-gradient(
-      135deg,
-      var(--foreground) 20%,
-      color-mix(in oklch, var(--primary) 70%, var(--foreground)) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .glass {
-    /* High enough that body copy scrolling underneath never competes with
-       the nav labels, low enough to still read as translucent. */
-    background: color-mix(in oklch, var(--background) 88%, transparent);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-  }
-
-  .shadow-elevated {
-    box-shadow:
-      0 1px 2px oklch(0 0 0 / 0.04),
-      0 4px 12px oklch(0 0 0 / 0.05),
-      0 16px 40px -12px oklch(0 0 0 / 0.10);
-  }
-
-  .dark .shadow-elevated {
-    box-shadow:
-      0 1px 2px oklch(0 0 0 / 0.30),
-      0 8px 24px oklch(0 0 0 / 0.32),
-      0 24px 56px -16px oklch(0 0 0 / 0.45);
-  }
-
-  .ring-hairline {
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-
-  /* Skeleton shimmer */
-  .shimmer {
+  .section {
     position: relative;
-    overflow: hidden;
+    z-index: 1;
+    padding-block: 5rem;
   }
 
-  .shimmer::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in oklch, var(--foreground) 6%, transparent),
-      transparent
-    );
-    animation: shimmer 1.6s infinite;
+  @media (min-width: 768px) {
+    .contenu { padding-inline: 2.5rem; }
+    .contenu-etroit { padding-inline: 2.5rem; }
+    .section { padding-block: 8.75rem; }
   }
 
-  @keyframes shimmer {
-    100% {
-      transform: translateX(100%);
-    }
+  /* --- Typographie ------------------------------------------------- */
+
+  .label {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    line-height: 1.4;
   }
 
-  .animate-marquee {
-    animation: marquee 42s linear infinite;
+  .titre-section {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+    line-height: 1.05;
   }
 
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-}
-
-/* Scrollbars — thin and unobtrusive, matching theme */
-@layer base {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+  .exergue {
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 1rem + 1.6vw, 2rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+  /* --- Filets ------------------------------------------------------ */
+
+  .filet { border-top: 1px solid var(--filet); }
+  .filet-bas { border-bottom: 1px solid var(--filet); }
+  .filet-or { border-top: 1px solid var(--filet-or); }
+
+  /* --- Boutons : rectangulaires, fins, en capitales ---------------- */
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 3.25rem;
+    padding-inline: 2.25rem;
+    border: 1px solid var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 
-  ::-webkit-scrollbar-track {
-    background: transparent;
+  .bouton:hover { background-color: transparent; color: var(--color-ink); }
+
+  .bouton-ligne {
+    background-color: transparent;
+    color: var(--color-ink);
+  }
+  .bouton-ligne:hover { background-color: var(--color-ink); color: var(--color-cream); }
+
+  .bouton-clair {
+    border-color: var(--color-cream);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .bouton-clair:hover { background-color: transparent; color: var(--color-cream); }
+
+  .bouton-petit {
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.18em;
   }
 
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--border);
-    border-radius: 999px;
-    border: 3px solid transparent;
-    background-clip: content-box;
+  .bouton:disabled,
+  .bouton[aria-disabled="true"] {
+    opacity: 0.3;
+    pointer-events: none;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--muted-foreground);
-    background-clip: content-box;
+  /* --- Lien souligné au survol ------------------------------------- */
+
+  .lien {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 2px;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.35s ease;
+  }
+  .lien:hover, .lien:focus-visible { background-size: 100% 1px; }
+  .lien-actif { background-size: 100% 1px; }
+
+  /* --- Champs : filet du bas uniquement ---------------------------- */
+
+  .champ {
+    width: 100%;
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--filet-fort);
+    padding-block: 0.85rem;
+    font-size: 1rem;
+    transition: border-color 0.25s ease;
+  }
+  .champ::placeholder { color: color-mix(in srgb, var(--color-ink) 35%, transparent); }
+  .champ:focus { outline: none; border-bottom-color: var(--color-ink); }
+  .champ:focus-visible { outline: none; }
+
+  .champ-encadre {
+    width: 100%;
+    background-color: transparent;
+    border: 1px solid var(--filet-fort);
+    padding: 0.7rem 0.85rem;
+    font-size: 0.9375rem;
+  }
+  .champ-encadre:focus { outline: none; border-color: var(--color-ink); }
+
+  /* --- Fondu du panneau visuel vers le papier ---------------------- */
+
+  .fondu-gauche {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+  }
+
+  /* --- Sélection d'un élément dans un tunnel ----------------------- */
+
+  .choix {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--filet);
+    padding: 1.1rem 1.25rem;
+    background-color: transparent;
+    cursor: pointer;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+  .choix:hover { border-color: var(--filet-fort); }
+  .choix[aria-pressed="true"],
+  .choix[data-actif="true"] {
+    border-color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-gold) 9%, transparent);
   }
 }
