@@ -1,17 +1,16 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://estategrowth.tn";
+import { SITE_URL } from "./layout";
 
-/** Only the public, indexable surface. The product shell is noindex. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const maintenant = new Date();
 
   return [
-    { url: SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, lastModified: maintenant, changeFrequency: "monthly", priority: 1 },
     {
-      url: `${SITE_URL}/estimation`,
-      lastModified: now,
-      changeFrequency: "monthly",
+      url: `${SITE_URL}/reservation`,
+      lastModified: maintenant,
+      changeFrequency: "weekly",
       priority: 0.9,
     },
   ];
