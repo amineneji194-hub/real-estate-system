@@ -242,9 +242,29 @@
 
   /* --- Fondu du panneau visuel vers le papier ---------------------- */
 
-  .fondu-gauche {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+  /* Le fondu n'a de sens que sur le panneau latéral du bureau : sur mobile
+     la photo occupe toute la largeur et c'est un voile crème qui la calme. */
+  @media (min-width: 768px) {
+    .fondu-gauche {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+    }
+  }
+
+  /* --- Photographies ------------------------------------------------ */
+
+  /* Un accord commun : les images de banque viennent de séances
+     différentes, ce léger réglage les ramène sur le papier crème. */
+  .photo img {
+    filter: saturate(0.92) sepia(0.05) contrast(1.02);
+  }
+
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--color-gold) 6%, transparent);
   }
 
   /* --- Sélection d'un élément dans un tunnel ----------------------- */

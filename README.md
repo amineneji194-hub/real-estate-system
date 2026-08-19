@@ -40,6 +40,9 @@ les identifiants par défaut sont rappelés sous le formulaire de connexion.
 
 **Avant toute mise en ligne**, définissez ces trois variables :
 
+Par défaut (développement uniquement) : `safa.lazrag@glowandco.tn` /
+`GlowAndCo2026`.
+
 ```bash
 ADMIN_EMAIL=...        # identifiant de connexion
 ADMIN_PASSWORD=...     # mot de passe
@@ -103,8 +106,11 @@ Prénoms et numéros sont fictifs.
 
 - **Les avis clientes** (`AVIS` dans `src/app/page.tsx`) sont des exemples, et
   la page le dit explicitement. Mettez les vrais avis Instagram ou Google.
-- **Les images** sont dessinées en SVG (`src/components/visuels.tsx`) faute de
-  photos du studio. Elles se remplacent composant par composant.
+- **Les photographies** de `public/photos/` sont des images de banque sous
+  licence Unsplash : elles ne montrent pas le studio. Écrasez les fichiers en
+  gardant les mêmes noms, puis corrigez dimensions et textes alternatifs dans
+  `src/components/photo.tsx`. Le détail des sources est dans
+  [`public/photos/CREDITS.md`](public/photos/CREDITS.md).
 - **Le domaine** `SITE_URL` dans `src/app/layout.tsx` alimente les métadonnées,
   le sitemap et le robots.txt.
 - **Les identifiants de l'espace salon** (voir plus haut).

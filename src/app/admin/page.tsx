@@ -21,7 +21,7 @@ export default async function PageAdmin() {
     // de passe.
     const indice =
       identifiantsParDefaut() && process.env.NODE_ENV !== "production"
-        ? { email: emailAdmin(), motDePasse: "GlowAndCo2019" }
+        ? { email: emailAdmin(), motDePasse: "GlowAndCo2026" }
         : undefined;
 
     return <Connexion indice={indice} />;

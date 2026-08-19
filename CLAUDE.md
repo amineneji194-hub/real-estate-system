@@ -27,6 +27,10 @@ au tunnel de réservation sans l'avoir lu.
   court-circuitez jamais `reserver()` par un `INSERT` direct.
 - Données fictives (avis, agenda semé) toujours signalées comme telles. Aucun
   chiffre inventé présenté comme réel.
+- **Photos** : `public/photos/` contient des images de banque, pas le studio.
+  Elles passent toutes par `src/components/photo.tsx` — un seul endroit à
+  changer le jour où Safa fournit ses propres photos. Ne jamais les présenter
+  comme des photos de Glow & Co.
 
 ## Style
 

@@ -4,12 +4,8 @@ import { BarreReservation } from "@/components/barre-reservation";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import {
-  Ornement,
-  VisuelHammam,
-  VisuelHero,
-  VisuelMariage,
-} from "@/components/visuels";
+import { Photo, PhotoEncadree } from "@/components/photo";
+import { Ornement } from "@/components/visuels";
 import { getService, servicesParCategorie } from "@/lib/catalogue";
 import { SALON } from "@/lib/salon";
 import { dureeLisible, prixLisible } from "@/lib/time";
@@ -76,7 +72,17 @@ export default function Accueil() {
         {/* Hero                                                        */}
         {/* ---------------------------------------------------------- */}
         <section className="relative flex min-h-[calc(100svh-5rem)] items-center overflow-hidden">
-          <VisuelHero className="fondu-gauche pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[42%] md:block" />
+          <div className="pointer-events-none absolute inset-0 md:left-auto md:w-[42%]">
+            <Photo
+              nom="hero"
+              priority
+              sizes="(min-width: 768px) 42vw, 100vw"
+              className="fondu-gauche h-full w-full"
+            />
+            {/* Sur mobile la photo passe derrière le titre : un voile crème
+                garde le texte lisible sans l'assombrir. */}
+            <div className="absolute inset-0 bg-cream/78 md:hidden" />
+          </div>
 
           <div className="contenu relative w-full py-20">
             <Reveal>
@@ -145,7 +151,22 @@ export default function Accueil() {
               </p>
             </div>
 
-            <div className="mt-16 md:mt-24">
+            <Reveal delai={0.06}>
+              <div className="mt-14 grid grid-cols-2 gap-3 md:mt-20 md:gap-6">
+                <Photo
+                  nom="atelier"
+                  sizes="(min-width: 768px) 38vw, 46vw"
+                  className="h-44 w-full sm:h-64 md:h-[24rem]"
+                />
+                <Photo
+                  nom="ongles"
+                  sizes="(min-width: 768px) 38vw, 46vw"
+                  className="h-44 w-full sm:h-64 md:mt-16 md:h-[24rem]"
+                />
+              </div>
+            </Reveal>
+
+            <div className="mt-16 md:mt-28">
               {categories.map((groupe, index) => (
                 <Reveal key={groupe.categorie} delai={index * 0.04}>
                   <div className="mt-14 first:mt-0">
@@ -204,9 +225,11 @@ export default function Accueil() {
         <section id="mariage" className="section filet scroll-mt-24">
           <div className="contenu grid gap-14 md:grid-cols-[1fr_1.05fr] md:items-center md:gap-20">
             <Reveal>
-              <div className="relative">
-                <VisuelMariage className="h-[26rem] w-full object-cover md:h-[38rem]" />
-              </div>
+              <PhotoEncadree
+                nom="mariage"
+                sizes="(min-width: 768px) 46vw, 100vw"
+                className="h-[26rem] w-full md:h-[38rem]"
+              />
             </Reveal>
 
             <Reveal delai={0.1}>
@@ -283,7 +306,11 @@ export default function Accueil() {
             </div>
 
             <Reveal delai={0.12}>
-              <VisuelHammam className="mt-14 h-64 w-full object-cover md:mt-20 md:h-[30rem]" />
+              <Photo
+                nom="hammam"
+                sizes="100vw"
+                className="mt-14 h-64 w-full md:mt-20 md:h-[34rem]"
+              />
             </Reveal>
 
             <Reveal delai={0.16}>

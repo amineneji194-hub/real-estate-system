@@ -17,8 +17,8 @@ const COOKIE = "glow_session";
 const DUREE_SESSION_S = 60 * 60 * 8;
 
 const IDENTIFIANTS_PAR_DEFAUT = {
-  email: "safa@glowandco.tn",
-  motDePasse: "GlowAndCo2019",
+  email: "safa.lazrag@glowandco.tn",
+  motDePasse: "GlowAndCo2026",
 };
 
 function secret(): string {
